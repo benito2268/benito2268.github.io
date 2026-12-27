@@ -43,7 +43,8 @@
 <script>
   const $ = id => document.getElementById(id);
   let photos = [], current = 0;
-  const src = name => "photos/" + encodeURIComponent(name);
+  const BASE = "https://photos.benitobox.net/";
+  const src = name => BASE + encodeURIComponent(name);
 
   function show(i) {
     current = (i + photos.length) % photos.length;
@@ -60,9 +61,9 @@
     if (e.key === "ArrowRight") show(current + 1);
   });
 
-  fetch("photos.json")
-    .then(r => { if (!r.ok) throw new Error(); return r.json(); })
-    .then(list => {
+fetch(BASE, { headers: { Accept: "application/json" } })
+  .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+  .then(files => files.map(f => f.name).filter(n => /\.(jpe?g|png|gif|webp|avif)$/i.test(n)).sort())
       photos = list;
       $("status").textContent = list.length ? "" : "No photos yet. Add some to public/photos.";
       list.forEach((name, i) => {
